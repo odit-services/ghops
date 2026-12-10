@@ -86,13 +86,12 @@ var _ = Describe("DeployKey Controller", func() {
 	})
 
 	// Helper to create a DeployKey and return its object key
-	createDeployKey := func(name string, spec authv1alpha1.DeployKeySpec, status *authv1alpha1.DeployKeyStatus, deletionTime *metav1.Time) client.ObjectKey {
+	createDeployKey := func(name string, spec authv1alpha1.DeployKeySpec, status *authv1alpha1.DeployKeyStatus) client.ObjectKey {
 		key := client.ObjectKey{Name: name, Namespace: testNamespace}
 		dk := &authv1alpha1.DeployKey{
 			ObjectMeta: metav1.ObjectMeta{
-				Name:              name,
-				Namespace:         testNamespace,
-				DeletionTimestamp: deletionTime,
+				Name:      name,
+				Namespace: testNamespace,
 			},
 			Spec: spec,
 		}
@@ -159,7 +158,7 @@ var _ = Describe("DeployKey Controller", func() {
 						State: authv1alpha1.StateFailed,
 					},
 				}
-				key := createDeployKey("failed-deploykey", spec, status, nil)
+				key := createDeployKey("failed-deploykey", spec, status)
 
 				result, err := reconcileKey(key)
 				Expect(err).NotTo(HaveOccurred())
@@ -188,7 +187,7 @@ var _ = Describe("DeployKey Controller", func() {
 						LastReconcileTime: time.Now().Format(time.RFC3339),
 					},
 				}
-				key := createDeployKey("recently-successful", spec, status, nil)
+				key := createDeployKey("recently-successful", spec, status)
 
 				result, err := reconcileKey(key)
 				Expect(err).NotTo(HaveOccurred())
@@ -212,7 +211,7 @@ var _ = Describe("DeployKey Controller", func() {
 					KeyType:    authv1alpha1.ED25519,
 					Title:      "Test ED25519 Key",
 				}
-				key := createDeployKey("ed25519-create", spec, nil, nil)
+				key := createDeployKey("ed25519-create", spec, nil)
 
 				privKey := testED25519PrivateKey
 				pubKey := testED25519PublicKey
@@ -244,7 +243,7 @@ var _ = Describe("DeployKey Controller", func() {
 					KeyType:    authv1alpha1.RSA,
 					Title:      "Test RSA Key",
 				}
-				key := createDeployKey("rsa-create", spec, nil, nil)
+				key := createDeployKey("rsa-create", spec, nil)
 
 				privKey := testRSAPrivateKey
 				pubKey := testRSAPublicKey
@@ -278,7 +277,7 @@ var _ = Describe("DeployKey Controller", func() {
 					KeyType:    authv1alpha1.ED25519,
 					Title:      "Failing Key",
 				}
-				key := createDeployKey("ssh-fail", spec, nil, nil)
+				key := createDeployKey("ssh-fail", spec, nil)
 
 				mockSSH.EXPECT().GenerateED25519KeyPair().Return("", "", errors.New("SSH generation failed"))
 
@@ -297,7 +296,7 @@ var _ = Describe("DeployKey Controller", func() {
 					KeyType:    authv1alpha1.ED25519,
 					Title:      "GitHub Fail Key",
 				}
-				key := createDeployKey("github-fail", spec, nil, nil)
+				key := createDeployKey("github-fail", spec, nil)
 
 				privKey := testFailPrivateKey
 				pubKey := testED25519PublicKey
@@ -332,7 +331,7 @@ var _ = Describe("DeployKey Controller", func() {
 						State: authv1alpha1.StateReconciling,
 					},
 				}
-				key := createDeployKey("existing-key-reconciling", spec, status, nil)
+				key := createDeployKey("existing-key-reconciling", spec, status)
 
 				result, err := reconcileKey(key)
 				Expect(err).NotTo(HaveOccurred())
@@ -357,7 +356,7 @@ var _ = Describe("DeployKey Controller", func() {
 						State: authv1alpha1.StatePending,
 					},
 				}
-				key := createDeployKey("existing-key-pending", spec, status, nil)
+				key := createDeployKey("existing-key-pending", spec, status)
 
 				_, err := reconcileKey(key)
 				Expect(err).NotTo(HaveOccurred())
@@ -386,7 +385,7 @@ var _ = Describe("DeployKey Controller", func() {
 					},
 				}
 				// Create WITHOUT DeletionTimestamp
-				key := createDeployKey("delete-no-github-id", spec, status, nil)
+				key := createDeployKey("delete-no-github-id", spec, status)
 
 				// Ensure finalizer is set
 				dk := getDeployKey(key)
@@ -437,7 +436,7 @@ var _ = Describe("DeployKey Controller", func() {
 					},
 				}
 				// Create WITHOUT DeletionTimestamp
-				key := createDeployKey("delete-with-github-id", spec, status, nil)
+				key := createDeployKey("delete-with-github-id", spec, status)
 
 				// Ensure finalizer is set
 				dk := getDeployKey(key)
@@ -485,7 +484,7 @@ var _ = Describe("DeployKey Controller", func() {
 					},
 				}
 				// Create WITHOUT DeletionTimestamp
-				key := createDeployKey("delete-with-secret", spec, status, nil)
+				key := createDeployKey("delete-with-secret", spec, status)
 
 				// Create the secret first
 				secretName := "delete-with-secret" + secretSuffix
@@ -529,7 +528,7 @@ var _ = Describe("DeployKey Controller", func() {
 					Repository: testRepo,
 					KeyType:    authv1alpha1.ED25519,
 				}
-				key := createDeployKey("add-finalizer", spec, nil, nil)
+				key := createDeployKey("add-finalizer", spec, nil)
 
 				privKey := testFailPrivateKey
 				pubKey := testED25519PublicKey
@@ -560,7 +559,7 @@ var _ = Describe("DeployKey Controller", func() {
 					Repository: testRepo,
 					KeyType:    authv1alpha1.ED25519,
 				}
-				key := createDeployKey("retry-test", spec, nil, nil)
+				key := createDeployKey("retry-test", spec, nil)
 
 				privKey := testFailPrivateKey
 				pubKey := testED25519PublicKey
@@ -586,7 +585,7 @@ var _ = Describe("DeployKey Controller", func() {
 					Repository: testRepo,
 					KeyType:    authv1alpha1.ED25519,
 				}
-				key := createDeployKey("rate-limit-test", spec, nil, nil)
+				key := createDeployKey("rate-limit-test", spec, nil)
 
 				privKey := testFailPrivateKey
 				pubKey := testED25519PublicKey
@@ -618,7 +617,7 @@ var _ = Describe("DeployKey Controller", func() {
 						CurrentRetries: 4,
 					},
 				}
-				key := createDeployKey("max-retries-test", spec, status, nil)
+				key := createDeployKey("max-retries-test", spec, status)
 
 				privKey := testFailPrivateKey
 				pubKey := testED25519PublicKey
